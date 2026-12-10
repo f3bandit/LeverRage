@@ -7,6 +7,8 @@ import Section from '../Components/Section';
 import FormControl from '../Components/FormControl';
 import { AddonPropTypes } from '../Pages/AddonsConfigPage';
 
+import useBoardDefinition from '../Store/useBoardDefinitionStore';
+
 export const buzzerScheme = {
 	BuzzerSpeakerAddonEnabled: yup
 		.number()
@@ -24,6 +26,9 @@ export const buzzerScheme = {
 		.number()
 		.label('Buzzer Volume')
 		.validateRangeWhenValue('BuzzerSpeakerAddonEnabled', 0, 100),
+	songPattern: yup
+		.string()
+		.label('Song Pattern'),
 };
 
 export const buzzerState = {
@@ -31,20 +36,28 @@ export const buzzerState = {
 	buzzerPin: -1,
 	buzzerEnablePin: -1,
 	buzzerVolume: 100,
+	songPattern: '',
 };
 
-const Buzzer = ({ values, errors, handleChange, handleCheckbox }: AddonPropTypes) => {
+const Buzzer = ({
+	values,
+	errors,
+	handleChange,
+	handleCheckbox,
+}: AddonPropTypes) => {
 	const { t } = useTranslation();
+	const { boardDefinition } = useBoardDefinition();
 	return (
-		<Section title={
-			<a
-				href="https://gp2040-ce.info/add-ons/buzzer-speaker"
-				target="_blank"
-				className="text-reset text-decoration-none"
-			>
-				{t('AddonsConfig:buzzer-speaker-header-text')}
-			</a>
-		}
+		<Section
+			title={
+				<a
+					href="https://gp2040-ce.info/add-ons/buzzer-speaker"
+					target="_blank"
+					className="text-reset text-decoration-none"
+				>
+					{t('AddonsConfig:buzzer-speaker-header-text')}
+				</a>
+			}
 		>
 			<div
 				id="BuzzerSpeakerAddonOptions"
@@ -62,7 +75,7 @@ const Buzzer = ({ values, errors, handleChange, handleCheckbox }: AddonPropTypes
 						isInvalid={Boolean(errors.buzzerPin)}
 						onChange={handleChange}
 						min={-1}
-						max={29}
+						max={boardDefinition.maxPin}
 					/>
 					<FormControl
 						type="number"
@@ -75,7 +88,7 @@ const Buzzer = ({ values, errors, handleChange, handleCheckbox }: AddonPropTypes
 						isInvalid={Boolean(errors.buzzerEnablePin)}
 						onChange={handleChange}
 						min={-1}
-						max={29}
+						max={boardDefinition.maxPin}
 					/>
 					<FormControl
 						type="number"
@@ -89,6 +102,20 @@ const Buzzer = ({ values, errors, handleChange, handleCheckbox }: AddonPropTypes
 						onChange={handleChange}
 						min={0}
 						max={100}
+					/>
+				</Row>
+				<Row className="mb-3">
+					<FormControl
+						type="text"
+						label={t('AddonsConfig:buzzer-song-pattern-label')}
+						name="songPattern"
+						className="form-control-sm"
+						groupClassName="col-sm-6 mb-3"
+						value={values.songPattern}
+						error={errors.songPattern}
+						isInvalid={Boolean(errors.songPattern)}
+						onChange={handleChange}
+						maxLength={254}
 					/>
 				</Row>
 			</div>

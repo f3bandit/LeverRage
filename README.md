@@ -1,3 +1,39 @@
+# Lever < Rage
+
+Gamepad firmware for leverless controllers, based on [GP2040-CE](https://github.com/OpenStickCommunity/GP2040-CE).
+
+Lever < Rage keeps everything GP2040-CE does (input modes, latency, add-ons, web-config) and adds the device and profile handling a leverless player needs: pick your controller from a list and everything matches it, keep as many profiles as you like with their own macros, and switch them on the controller's screen.
+
+**[Full instructions](docs/lever-rage.md)** | [Downloads](https://github.com/f3bandit/GP2040-CE/releases)
+
+## What Lever < Rage adds
+
+- **Device picker** (Settings, Your device): choose your controller from 95 supported devices. Its pins, screen button layout, LED layout and settings are applied in one go, after a backup and a quick "press these four buttons" check that you picked the right one.
+- **Custom (hand-wired) device**: name your build and start from a blank layout, a built-in layout or any device's layout, then fine-tune it in the custom layout editor.
+- **One firmware per chip**: one firmware for every RP2040 controller and one for RP2350, instead of one per board. A fresh install opens web-config so you can pick your device; "Start fresh" gives it exactly the settings its own firmware would have.
+- **Profile library**: profiles live in their own flash area, as many as fit (the footer shows how many blocks are used). Each profile has its own pins, macros and keyboard keys, and only the active one is loaded.
+- **Profile picker**: a hotkey opens a list of your profiles on the controller's screen to pick from.
+- **Tournament profiles**: one switch makes a profile tournament legal. Macros, turbo, mode switching and extra function keys are off, duplicate buttons are cut, SOCD is forced to the rule you choose, and the status bar shows TOURNAMENT.
+- **Macros per profile**: 15 macros of up to 28 steps in every profile. Macros 1-6 get their own buttons, 7-15 fire with the Macro button plus a trigger button. Each macro can be exported to a file and imported again.
+- **Press to map**: pin mapping and the device check read the button you press, no GPIO numbers needed. "Load <device> pins" puts a profile back to the device's own mapping.
+- **Memory footer**: RAM, flash and profile storage gauges stay at the bottom of every web-config page and stop a profile save that wouldn't fit.
+- **Scrolling status bar** on the OLED, and screen layouts that match each device's real button positions.
+- **Updater** for Windows: backs up your settings, downloads the right firmware for your controller and flashes it.
+- **Stability fixes**: running out of memory no longer freezes the controller, large web-config replies no longer need twice their size in memory, and the full settings dump (`/api/getConfig`) works on RP2040.
+
+## Credits
+
+Lever < Rage is a fork of **[GP2040-CE](https://github.com/OpenStickCommunity/GP2040-CE)** by the [OpenStickCommunity](https://github.com/OpenStickCommunity) and its contributors, itself based on **GP2040** by Jason Skuby ([mytechtoybox.com](https://mytechtoybox.com)). All of their work, documentation and credits below still apply, and both copyright notices are kept in [LICENSE](LICENSE) (MIT).
+
+- Flatbox LED Mirrored board: [Fightingbox](https://github.com/Fightingbox/Flatbox-LED-Mirrored), based on the Flatbox by [jfedor2](https://github.com/jfedor2/flatbox)
+- Device pin mappings, layouts and settings come from each vendor's GP2040-CE board config
+
+Lever < Rage is not an official GP2040-CE release. Please report problems with it here, not to the GP2040-CE project.
+
+---
+
+*The original GP2040-CE README follows, unchanged.*
+
 <p align="center">
   <a href="https://gp2040-ce.info">
     <img alt="GP2040-CE" src="https://raw.githubusercontent.com/OpenStickCommunity/Site/main/docs/assets/images/gp2040-ce-logo.png" />
@@ -101,3 +137,5 @@ Please respect the coding style of the file(s) you are working in, and enforce t
 - [Ryzee119](https://github.com/Ryzee119) for the wonderful [ogx360_t4](https://github.com/Ryzee119/ogx360_t4/) and xid_driver library for Original Xbox support
 - [Santroller](https://github.com/Santroller/Santroller) and [GIMX](https://github.com/matlo/GIMX) for technical examples of Xbox One authentication using pass-through
 - [Santroller](https://github.com/Santroller/Santroller) for the code necessary to have Xbox 360 run without a dongle
+- [Dycool](https://github.com/Dycool)'s [NS-PC-Control](https://github.com/Dycool/NS-PC-Control) for the technical details on wired Joy-Con, NES and Famicom controller identities
+- [PVS-Studio](https://pvs-studio.com/en/pvs-studio/?utm_source=website&utm_medium=github&utm_campaign=open_source) for static code analysis

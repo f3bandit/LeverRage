@@ -51,13 +51,13 @@ const Navigation = () => {
 
 	return (
 		<Navbar collapseOnSelect expand="md" fixed="top">
-			<Navbar.Brand title={`GP2040-CE ${t('Navigation:home-label')}`}>
+			<Navbar.Brand title={`Lever < Rage ${t('Navigation:home-label')}`}>
 				<Nav.Link as={NavLink} to="/" eventKey={eventKey++}>
-					<img
-						src="images/logo.png"
-						className="title-logo"
-						alt="GP2040-CE logo"
-					/>
+					<span className="title-logo" aria-label="Lever < Rage">
+						<span className="title-logo-word">Lever</span>
+						<span className="title-logo-lt">&lt;</span>
+						<span className="title-logo-word title-logo-rage">Rage</span>
+					</span>
 				</Nav.Link>
 			</Navbar.Brand>
 			<Navbar.Toggle aria-controls="responsive-navbar-nav" />
@@ -88,6 +88,7 @@ const Navigation = () => {
 						>
 							{t('Navigation:peripheral-mapping-label')}
 						</NavDropdown.Item>
+
 						<NavDropdown.Item
 							as={NavLink}
 							eventKey={eventKey++}
@@ -95,13 +96,7 @@ const Navigation = () => {
 						>
 							{t('Navigation:led-config-label')}
 						</NavDropdown.Item>
-						<NavDropdown.Item
-							as={NavLink}
-							eventKey={eventKey++}
-							to="/custom-theme"
-						>
-							{t('Navigation:custom-theme-label')}
-						</NavDropdown.Item>
+
 						<NavDropdown.Item
 							as={NavLink}
 							eventKey={eventKey++}
@@ -141,7 +136,7 @@ const Navigation = () => {
 					</NavDropdown>
 				</Nav>
 				<Nav className="navbar-actions">
-					<Button variant="success" onClick={handleShow}>
+					<Button variant="primary" onClick={handleShow}>
 						{t('Navigation:reboot-label')}
 					</Button>
 					<ColorScheme />

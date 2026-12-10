@@ -38,12 +38,15 @@ public:
 	PinMappings& getDeprecatedPinMappings() { return config.deprecatedPinMappings; }
 	GpioMappings& getGpioMappings() { return config.gpioMappings; }
 	KeyboardMapping& getKeyboardMapping() { return config.keyboardMapping; }
+	KeyboardMapping& getActiveKeyboardMapping() { return *activeKeyboardMapping; }
+	GpioMappings& getActiveProfileMappings() { return *activeProfileMappings; }
 	DisplayOptions& getDisplayOptions() { return config.displayOptions; }
 	LEDOptions& getLedOptions() { return config.ledOptions; }
 	AddonOptions& getAddonOptions() { return config.addonOptions; }
 	AnimationOptions& getAnimationOptions() { return config.animationOptions; }
 	ProfileOptions& getProfileOptions() { return config.profileOptions; }
 	GpioMappingInfo* getProfilePinMappings() { return functionalPinMappings; }
+	Mask_t getPressedGpios() const;
 	PeripheralOptions& getPeripheralOptions() { return config.peripheralOptions; }
 	BootModeOptions& getBootModeOptions() { return config.bootModeOptions; }
 
@@ -64,6 +67,19 @@ public:
 	void setBootModeFunctionalPinMappings();
 	char* currentProfileLabel();
 
+	// Profile library: every profile (pins + its own macros) lives in flash; only the
+	// active one is loaded into RAM (base pins stay in config.gpioMappings, an active
+	// alternate profile is loaded into profileOptions.gpioMappingsSets[0]).
+	bool loadLibraryProfile(uint16_t id);
+	bool syncActiveProfileToLibrary();
+	void fillProfileOptionsFromLibrary(ProfileOptions& out);
+	bool storeProfileOptionsToLibrary(const ProfileOptions& in);
+	uint16_t getActiveLibraryId() const { return activeLibraryId; }
+	bool isTournamentProfile() const { return activeTournament; }
+	SOCDMode getTournamentSocdMode() const { return activeTournamentSocd; }
+	bool tournamentExitWebConfigOnly() const { return activeTournamentExitWebConfigOnly; }
+	Mask_t getTournamentCutPins() const { return tournamentCutPins; }
+
 	void ResetSettings(); 				// EEPROM Reset Feature
 
 	uint32_t GetFlashSize() { return systemFlashSize; }
@@ -76,7 +92,19 @@ private:
 	uint8_t featureData[32]; // USB X-Input Feature Data
 	Config config;
 	GpioMappingInfo functionalPinMappings[NUM_BANK0_GPIOS];
+	KeyboardMapping* activeKeyboardMapping = &config.keyboardMapping;
+	GpioMappings* activeProfileMappings = &config.gpioMappings;
+	Mask_t invertedPins = 0;
+	void setInvertedPins(const GpioMappings& mappings);
 	uint32_t systemFlashSize;
+	uint16_t activeLibraryId = 0;
+	bool activeTournament = false;
+	uint32_t activeDeviceId = 0;
+	SOCDMode activeTournamentSocd = SOCD_MODE_NEUTRAL;
+	bool activeTournamentExitWebConfigOnly = false;
+	Mask_t tournamentCutPins = 0;
+	void applyTournamentPinRules();
+	void migrateProfileLibrary();
 };
 
 #endif

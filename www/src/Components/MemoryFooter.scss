@@ -1,0 +1,42 @@
+.memory-footer {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 1020;
+	background-color: var(--bs-tertiary-bg);
+	border-top: var(--bs-border-width) solid var(--bs-border-color);
+	padding: 0.4rem 0;
+
+	.memory-footer-inner {
+		display: flex;
+		gap: 1.5rem;
+		padding: 0 20px;
+	}
+
+	.memory-footer-gauge {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.memory-footer-label {
+		display: block;
+		font-size: 0.8rem;
+		color: var(--bs-secondary-color);
+		margin-bottom: 0.15rem;
+	}
+
+	.progress {
+		height: 0.9rem;
+		--bs-progress-bg: #2a2a31;
+	}
+
+	.progress-bar {
+		font-size: 0.7rem;
+	}
+}
+
+// keep page content clear of the footer
+.body-content {
+	padding-bottom: 4.5rem !important;
+}

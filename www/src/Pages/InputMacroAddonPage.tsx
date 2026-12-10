@@ -26,13 +26,14 @@ import {
 	BUTTONS,
 	BUTTON_MASKS_OPTIONS,
 } from '../Data/Buttons';
+import { useRememberedTab } from '../Hooks/useRememberedTab';
 
 const MACRO_TYPES = [
 	{ label: 'InputMacroAddon:input-macro-type.press', value: 1 },
 	{ label: 'InputMacroAddon:input-macro-type.hold-repeat', value: 2 },
 	{ label: 'InputMacroAddon:input-macro-type.toggle', value: 3 },
 ];
-const MACRO_INPUTS_MAX = 30;
+const MACRO_INPUTS_MAX = 28;
 const MACRO_LIMIT = 15;
 
 const schema = yup.object().shape({
@@ -84,17 +85,28 @@ const defaultValues = {
 
 const ONE_FRAME_US = 16666;
 
-const FormContext = () => {
+// Loads the macros of the profile chosen at the top of the page (each profile has its own)
+const FormContext = ({ profileId }: { profileId: number }) => {
 	const { setValues } = useFormikContext();
 	const { setLoading } = useContext(AppContext);
 
 	useEffect(() => {
+		if (!profileId) return;
 		async function fetchData() {
-			const options = await WebApi.getMacroAddonOptions(setLoading);
-			setValues(options);
+			setLoading(true);
+			try {
+				const options = await WebApi.getProfileMacros(profileId);
+				if (options && !options.error)
+					setValues({
+						macroList: options.macroList,
+						macroBoardLedEnabled: options.macroBoardLedEnabled,
+					});
+			} finally {
+				setLoading(false);
+			}
 		}
 		fetchData();
-	}, [setValues]);
+	}, [setValues, profileId]);
 
 	return null;
 };
@@ -240,6 +252,10 @@ const MacroInputComponent = (props) => {
 };
 
 const MacroComponent = (props) => {
+	const [activeEditorTab, setActiveEditorTab] = useRememberedTab(
+		`macroEditorTabs-${props.id}`,
+		'editor',
+	);
 	const {
 		value: {
 			macroLabel,
@@ -398,7 +414,12 @@ const MacroComponent = (props) => {
 					</Row>
 				)}
 			</Row>
-			<Tabs defaultActiveKey="editor" className="mt-3 mb-3 pb-0" fill>
+			<Tabs
+				activeKey={activeEditorTab}
+				onSelect={setActiveEditorTab}
+				className="mt-3 mb-3 pb-0"
+				fill
+			>
 				<Tab
 					eventKey="editor"
 					title={t('InputMacroAddon:input-macro-editor-tab')}
@@ -490,11 +511,31 @@ const MacroComponent = (props) => {
 };
 
 export default function MacrosPage() {
+	const [activeSettingsTab, setActiveSettingsTab] = useRememberedTab(
+		'macroSettingsTabs',
+		'settings',
+	);
 	const { buttonLabels, usedPins } = useContext(AppContext);
 	const [saveMessage, setSaveMessage] = useState('');
+	const [libraryProfiles, setLibraryProfiles] = useState<
+		{ id: number; label: string; tournament: number }[]
+	>([]);
+	const [profileId, setProfileId] = useState(0);
+
+	useEffect(() => {
+		WebApi.getProfileLibrary()
+			.then((library) => {
+				setLibraryProfiles(library?.profiles ?? []);
+				setProfileId(library?.active ?? library?.profiles?.[0]?.id ?? 1);
+			})
+			.catch(() => setProfileId(1));
+	}, []);
 
 	const saveSettings = async (values) => {
-		const success = await WebApi.setMacroAddonOptions(values);
+		const result = await WebApi.setProfileMacros(profileId, values).catch(
+			() => null,
+		);
+		const success = !!result?.success;
 		setSaveMessage(
 			success
 				? t('Common:saved-success-message')
@@ -530,9 +571,28 @@ export default function MacrosPage() {
 			}) => (
 				<div>
 					<Form noValidate onSubmit={handleSubmit}>
-						<Tab.Container defaultActiveKey="settings">
+						<Tab.Container
+							activeKey={activeSettingsTab}
+							onSelect={setActiveSettingsTab}
+						>
 							<Row>
 								<Col md={3}>
+									<Form.Label>Profile</Form.Label>
+									<Form.Select
+										className="mb-3"
+										value={profileId}
+										onChange={(e) => {
+											setSaveMessage('');
+											setProfileId(Number(e.target.value));
+										}}
+									>
+										{libraryProfiles.map(({ id, label, tournament }) => (
+											<option key={`macro-profile-${id}`} value={id}>
+												{(label || `Profile #${id}`) +
+													(tournament ? ' (tournament: macros off)' : '')}
+											</option>
+										))}
+									</Form.Select>
 									<Nav variant="pills" className="flex-column text-nowrap">
 										<Nav.Item key="pills-header">
 											<Nav.Link eventKey="settings">
@@ -841,7 +901,7 @@ export default function MacrosPage() {
 								</Col>
 							</Row>
 						</Tab.Container>
-						<FormContext />
+						<FormContext profileId={profileId} />
 					</Form>
 				</div>
 			)}

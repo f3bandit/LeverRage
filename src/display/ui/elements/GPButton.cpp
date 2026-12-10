@@ -5,7 +5,7 @@ void GPButton::draw() {
     // new style button:
     uint16_t baseX = this->x;
     uint16_t baseY = this->y;
-    Mask_t pinValues = ~gpio_get_all();
+    Mask_t pinValues = Storage::getInstance().getPressedGpios();
 
     // scale to viewport
     double scaleX = this->getScaleX();
@@ -50,7 +50,7 @@ void GPButton::draw() {
     bool turboState = false;
     uint16_t state = 0;
     int16_t setPin = -1;
-    int32_t maskedPins = 0;
+    Mask_t maskedPins = 0;
     bool useMask = false;
     GamepadButtonMapping *mapMask = NULL;
     GpioMappingInfo* pinMappings = Storage::getInstance().getProfilePinMappings();
@@ -92,7 +92,7 @@ void GPButton::draw() {
         turboState = (getGamepad()->turboState.buttons & this->_inputMask);
     } else if (_inputType == GP_ELEMENT_DIR_BUTTON) {
         // direction button mask
-        buttonState = getProcessedGamepad()->pressedDpad(this->_inputMask);
+        buttonState = getProcessedGamepad()->pressedDpadPhysical(this->_inputMask);
         useMask = true;
 
         if ((this->_inputMask & GAMEPAD_MASK_UP) == GAMEPAD_MASK_UP) {
@@ -126,12 +126,15 @@ void GPButton::draw() {
             case GpioAction::BUTTON_PRESS_R3: turboState |= (getGamepad()->turboState.buttons & GAMEPAD_MASK_R3); break;
             default: break;
         }
+    } else if (_inputType == GP_ELEMENT_HE_BUTTON) {
+        pinState = ((getProcessedGamepad()->state.heTriggers >> this->_inputMask) & 0x01);
+        buttonState = true;
     }
 
     if (useMask && mapMask != NULL) {
         maskedPins = (pinValues & mapMask->pinMask);
         for (Pin_t pin = 0; pin < (Pin_t)NUM_BANK0_GPIOS; pin++) {
-            if ((maskedPins & (1 << pin)) == (1 << pin)) {
+            if (maskedPins & (1ULL << pin)) {
                 setPin = pin;
                 break;
             }
@@ -142,7 +145,7 @@ void GPButton::draw() {
         }
     }
 
-    state = (buttonState ? pinState : 0);
+    state = (useMask ? buttonState : pinState);
 
     // base
     if (this->_shape == GP_SHAPE_ELLIPSE) {
@@ -154,7 +157,7 @@ void GPButton::draw() {
         if (turboState) getRenderer()->drawEllipse(baseX, baseY, turboRadius, turboRadius, 1, 0);
     } else if (this->_shape == GP_SHAPE_SQUARE) {
         uint16_t sizeX = (this->_sizeX) * scaleX + this->getViewport().left;
-        uint16_t sizeY = (this->_sizeY) * scaleY + this->getViewport().top;
+        uint16_t sizeY = (this->_sizeY) * scaleY + this->getViewport().top + offsetY;
         uint16_t width = sizeX - baseX;
         uint16_t height = sizeY - baseY;
         uint16_t turboW = (uint16_t)round(width * GP_BUTTON_TURBO_SCALE);
@@ -182,7 +185,7 @@ void GPButton::draw() {
         if (turboState) getRenderer()->drawArc(baseX, baseY, turboRadius, turboRadius, 1, 0, this->_angle, this->_angleEnd, this->_closed);
     } else if (this->_shape == GP_SHAPE_PILL) {
         uint16_t sizeX = (this->_sizeX) * scaleX + this->getViewport().left;
-        uint16_t sizeY = (this->_sizeY) * scaleY + this->getViewport().top;
+        uint16_t sizeY = (this->_sizeY) * scaleY + this->getViewport().top + offsetY;
         uint16_t width = sizeX - baseX;
         uint16_t height = sizeY - baseY;
         uint16_t turboW = (uint16_t)round(width * GP_BUTTON_TURBO_SCALE);

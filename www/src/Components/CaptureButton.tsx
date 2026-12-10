@@ -10,6 +10,15 @@ type CaptureButtonTypes = {
 	buttonLabel?: string;
 };
 
+const POLL_MS = 100;
+
+const lowestPin = (mask: number) => {
+	for (let pin = 0; pin < 32; pin++) if (mask & (1 << pin)) return pin;
+	return -1;
+};
+
+// Asks for one button at a time and reads which pin goes down. The controller is only
+// asked "what is pressed right now" every 100 ms, so it keeps running the whole time.
 const CaptureButton = ({
 	labels,
 	onChange,
@@ -17,68 +26,60 @@ const CaptureButton = ({
 	buttonLabel,
 }: CaptureButtonTypes) => {
 	const { t } = useTranslation('');
-	const controller = useRef<null | AbortController>(null);
-	const stopRef = useRef(false);
+	const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 	const [showModal, setShowModal] = useState(false);
 	const [labelIndex, setLabelIndex] = useState(0);
-	const [triggerCapture, setTriggerCapture] = useState(false);
 
-	useEffect(() => () => controller?.current?.abort(), []);
+	const stopPolling = () => {
+		if (timer.current) clearInterval(timer.current);
+		timer.current = null;
+	};
 
-	const currentLabel = labels[labelIndex] || '';
-	const hasNext = Boolean(labels[labelIndex + 1]);
+	useEffect(() => stopPolling, []);
 
-	const timeout = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-	const closeAndReset = () => {
-		stopRef.current = false;
+	const close = () => {
+		stopPolling();
 		setShowModal(false);
 		setLabelIndex(0);
 	};
 
-	const getHeldPins = async () => {
-		setTriggerCapture(false);
-		controller.current = new AbortController();
+	const capture = (index: number) => {
+		stopPolling();
+		if (index >= labels.length) return close();
+		setLabelIndex(index);
+		setShowModal(true);
 
-		const data = await WebApi.getHeldPins(controller.current.signal);
-		const pin = data?.heldPins?.at(0);
-
-		if (!isNaN(pin)) onChange(currentLabel, pin);
-
-		// Gets called for both skip and stop
-		if (data.canceled) {
-			await timeout(50);
-			await WebApi.abortGetHeldPins();
-			await timeout(50);
-		}
-
-		if (stopRef.current || !hasNext) return closeAndReset();
-
-		setLabelIndex((index) => index + 1);
-		setTriggerCapture(true);
+		let idle: number | null = null; // pins already low when this button was asked for
+		let held = -1;
+		let busy = false;
+		timer.current = setInterval(async () => {
+			if (busy) return;
+			busy = true;
+			try {
+				const { pressed } = await WebApi.getPinState();
+				if (idle === null) {
+					idle = pressed;
+				} else if (held < 0) {
+					held = lowestPin(pressed & ~idle);
+				} else if (!(pressed & (1 << held))) {
+					// released: that pin is this button
+					onChange(labels[index], held);
+					capture(index + 1);
+				}
+			} catch {
+				// controller busy: ask again on the next tick
+			} finally {
+				busy = false;
+			}
+		}, POLL_MS);
 	};
 
-	const stopCapture = async () => {
-		await timeout(50);
-		stopRef.current = true;
-		controller?.current?.abort();
-	};
-
-	const skipButton = async () => {
-		await timeout(50);
-		controller?.current?.abort();
-	};
-
-	useEffect(() => {
-		if (triggerCapture) {
-			setShowModal(true);
-			getHeldPins();
-		}
-	}, [triggerCapture]);
+	const currentLabel = labels[labelIndex] || '';
+	const hasNext = Boolean(labels[labelIndex + 1]);
 
 	return (
 		<>
-			<Modal centered show={showModal} onHide={() => stopCapture()}>
+			<Modal centered show={showModal} onHide={close}>
 				<Modal.Header closeButton>
 					<Modal.Title className="me-auto">{`${t(
 						'CaptureButton:capture-button-modal-title',
@@ -94,16 +95,16 @@ const CaptureButton = ({
 				</Modal.Body>
 				<Modal.Footer>
 					{hasNext && (
-						<Button onClick={() => skipButton()}>
+						<Button onClick={() => capture(labelIndex + 1)}>
 							{t('CaptureButton:capture-button-modal-skip')}
 						</Button>
 					)}
-					<Button variant="danger" onClick={() => stopCapture()}>
+					<Button variant="danger" onClick={close}>
 						{t('CaptureButton:capture-button-modal-stop')}
 					</Button>
 				</Modal.Footer>
 			</Modal>
-			<Button onClick={() => setTriggerCapture(true)}>
+			<Button onClick={() => capture(0)}>
 				{small
 					? '🎮'
 					: `${

@@ -25,7 +25,7 @@ struct GamepadButtonMapping
 		buttonMask(bm)
 	{}
 
-	uint32_t pinMask;
+	Mask_t pinMask;
 	const uint32_t buttonMask;
 };
 
@@ -69,7 +69,19 @@ public:
 	 * @brief Check for a dpad press. Used by `pressed[Dpad]` helper methods.
 	 */
 	inline bool __attribute__((always_inline)) pressedDpad(const uint8_t mask) {
+		return (state.dpad & mask) == mask;
+	}
+
+	/**
+	 * @brief Check for a raw, physical dpad press. Unaffected by macros, SOCD, or D-pad modes. Typically used for hotkey detection.
+	 */
+	inline bool __attribute__((always_inline)) pressedDpadPhysical(const uint8_t mask) {
 		return (state.dpadOriginal & mask) == mask;
+	}
+
+	inline void __attribute__((always_inline)) pressDpad(const uint8_t mask) {
+		state.dpad |= mask;
+		state.dpadOriginal |= mask;
 	}
 
 	/**
@@ -84,7 +96,7 @@ public:
 	 */
 	inline bool __attribute__((always_inline)) pressedHotkey(const HotkeyEntry &hotkey) {
 		return (hotkey.action != 0 && pressedButton(hotkey.buttonsMask) &&
-				pressedDpad(hotkey.dpadMask) && pressedAux(hotkey.auxMask));
+				pressedDpadPhysical(hotkey.dpadMask) && pressedAux(hotkey.auxMask));
 	}
 
 	/**
@@ -132,8 +144,8 @@ public:
 	const GamepadOptions& getOptions() const { return options; }
 	const DpadMode getActiveDpadMode() { return activeDpadMode; }
 
-	void setInputMode(InputMode inputMode) { options.inputMode = inputMode; }
-	void setSOCDMode(SOCDMode socdMode) { options.socdMode = socdMode; }
+	void setInputMode(InputMode inputMode);
+	void setSOCDMode(SOCDMode socdMode);
 	void setDpadMode(DpadMode dpadMode) { options.dpadMode = dpadMode; }
 
 	GamepadState state;
@@ -192,31 +204,61 @@ public:
 
 	// gamepad specific proxy of debounced buttons --- 1 = active (inverse of the raw GPIO)
 	// see GP2040::debounceGpioGetAll for details
-	Mask_t debouncedGpio;
+	Mask_t debouncedGpio = 0;
 
 	uint32_t lastReinitProfileNumber = 0;
 
-	// These are special to SOCD
-	inline static const SOCDMode resolveSOCDMode(const GamepadOptions& options) {
-		return (options.socdMode == SOCD_MODE_BYPASS &&
-				(options.inputMode == INPUT_MODE_PS3 ||
-				options.inputMode == INPUT_MODE_SWITCH ||
-				options.inputMode == INPUT_MODE_SWITCH_PRO ||
-				options.inputMode == INPUT_MODE_NEOGEO ||
-				options.inputMode == INPUT_MODE_PS4)) ?
-			SOCD_MODE_NEUTRAL : options.socdMode;
+	inline static const bool socdRequiresCleaning(const GamepadOptions& options) {
+		return options.inputMode == INPUT_MODE_PS3 ||
+			options.inputMode == INPUT_MODE_SWITCH ||
+			options.inputMode == INPUT_MODE_SWITCH_PRO ||
+			options.inputMode == INPUT_MODE_SWITCH2_PRO ||
+			options.inputMode == INPUT_MODE_NEOGEO ||
+			options.inputMode == INPUT_MODE_PS4;
 	};
+
+	inline static const bool isAdvancedSOCDMode(SOCDMode mode) {
+		return mode >= SOCD_MODE_ADVANCED_1 && mode <= SOCD_MODE_ADVANCED_4;
+	};
+
+	// These are special to SOCD
+	inline static const SOCDMode resolveSOCDMode(const GamepadOptions& options, SOCDMode mode) {
+		if (mode == SOCD_MODE_BYPASS && socdRequiresCleaning(options))
+			return SOCD_MODE_NEUTRAL;
+
+		if (isAdvancedSOCDMode(mode)) {
+			const uint8_t slotIndex = mode - SOCD_MODE_ADVANCED_1;
+			if (!options.advancedSOCDEnabled || slotIndex >= options.advancedSOCDSlots_count ||
+					!options.advancedSOCDSlots[slotIndex].enabled)
+				return SOCD_MODE_NEUTRAL;
+		}
+
+		return mode;
+	};
+
+	const SOCDMode getActiveSOCDMode() { return activeSOCDMode; }
+	SOCDMode getStoredSOCDMode() const;
 
 private:
 	void processHotkeyAction(GamepadHotkey action);
+	uint8_t invertDpadAxes(uint8_t dpad);
+	uint8_t runConfiguredSOCDCleaner(uint8_t dpad);
+	void updateStoredSOCDMode();
 
 	GamepadOptions & options;
 	DpadMode activeDpadMode;
+	SOCDMode activeSOCDMode;
+	SOCDMode resolvedStoredSOCDMode;
+	Mask_t socdModePinMasks[SOCD_MODE_ADVANCED_4 + 1];
+	Mask_t socdModeAnyPinMask;
 	bool map48WayModeToggle;
 	const HotkeyOptions & hotkeyOptions;
 
 	HotkeyEntry hotkeys[16];
+	uint32_t commonHotkeyButtons;
 	GamepadHotkey lastAction = HOTKEY_NONE;
+	uint32_t processedButtons = 0;
+	uint8_t analogDpad = 0;
 
 	absolute_time_t disableFocusModeTimeout = nil_time;
 };

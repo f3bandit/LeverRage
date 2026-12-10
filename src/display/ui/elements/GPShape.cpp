@@ -42,7 +42,7 @@ void GPShape::draw() {
         getRenderer()->drawEllipse(baseX, baseY, baseRadius, baseRadius, this->strokeColor, this->fillColor);
     } else if (this->_shape == GP_SHAPE_SQUARE) {
         uint16_t sizeX = (this->_sizeX) * scaleX + this->getViewport().left;
-        uint16_t sizeY = (this->_sizeY) * scaleY + this->getViewport().top;
+        uint16_t sizeY = (this->_sizeY) * scaleY + this->getViewport().top + offsetY;
 
         getRenderer()->drawRectangle(baseX, baseY, sizeX+offsetX, sizeY, this->strokeColor, this->fillColor, this->_angle);
     } else if (this->_shape == GP_SHAPE_LINE) {
@@ -59,7 +59,7 @@ void GPShape::draw() {
         getRenderer()->drawArc(baseX, baseY, baseRadius, baseRadius, this->strokeColor, this->fillColor, this->_angle, this->_angleEnd, this->_closed);
     } else if (this->_shape == GP_SHAPE_PILL) {
         uint16_t sizeX = (this->_sizeX) * scaleX + this->getViewport().left;
-        uint16_t sizeY = (this->_sizeY) * scaleY + this->getViewport().top;
+        uint16_t sizeY = (this->_sizeY) * scaleY + this->getViewport().top + offsetY;
 
         getRenderer()->drawPill(baseX, baseY, sizeX+offsetX, sizeY, this->strokeColor, this->fillColor, this->_angle);
     }

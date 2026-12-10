@@ -15,7 +15,7 @@
 
 // 6-button support state
 static bool sixButtonMode = false;
-static uint32_t sixButtonTimeout = 0;
+static uint32_t lastSixButtonSequence = 0;
 #define SIX_BUTTON_TIMEOUT_MS 150
 static int sixButtonSequenceStep = 0;
 
@@ -35,7 +35,7 @@ static void detectSixButtonSequence(bool selectState) {
         lastSelect = selectState;
         if (sixButtonSequenceStep >= 3) {
             sixButtonMode = true;
-            sixButtonTimeout = getMillis() + SIX_BUTTON_TIMEOUT_MS;
+            lastSixButtonSequence = getMillis();
             sixButtonSequenceStep = 0;
         }
     }
@@ -54,7 +54,7 @@ bool TG16padInput::available()
 void TG16padInput::setup()
 {
 	const TG16Options &tg16Options = Storage::getInstance().getAddonOptions().tg16Options;
-	nextTimer = getMillis();
+	lastPoll = getMillis();
 	uIntervalMS = 0;
 
 	// Set up OE and SELECT as outputs
@@ -73,7 +73,7 @@ void TG16padInput::setup()
 	}
 }
 
-uint8_t TG16padInput::readController()
+uint16_t TG16padInput::readController()
 {
     const TG16Options &tg16Options = Storage::getInstance().getAddonOptions().tg16Options;
     int dataPins[4] = {tg16Options.dataPin3, tg16Options.dataPin2, tg16Options.dataPin1, tg16Options.dataPin0};
@@ -154,14 +154,14 @@ void TG16padInput::updateButtons(uint16_t data)
 
 void TG16padInput::process()
 {
-    if (nextTimer < getMillis())
+    if (getMillis() - lastPoll > uIntervalMS)
     {
         uint16_t data = readController();
         updateButtons(data);
-        nextTimer = getMillis() + uIntervalMS;
+        lastPoll = getMillis();
     }
     // Timeout for 6-button mode
-    if (sixButtonMode && getMillis() > sixButtonTimeout) {
+    if (sixButtonMode && getMillis() - lastSixButtonSequence > SIX_BUTTON_TIMEOUT_MS) {
         sixButtonMode = false;
     }
 #if TG16_PAD_DEBUG==true
@@ -199,13 +199,13 @@ void TG16padInput::process()
     if (buttonRun)
         gamepad->state.buttons |= GAMEPAD_MASK_S2;
     if (dpadUp)
-        gamepad->state.dpad |= GAMEPAD_MASK_UP;
+        gamepad->pressDpad(GAMEPAD_MASK_UP);
     if (dpadDown)
-        gamepad->state.dpad |= GAMEPAD_MASK_DOWN;
+        gamepad->pressDpad(GAMEPAD_MASK_DOWN);
     if (dpadLeft)
-        gamepad->state.dpad |= GAMEPAD_MASK_LEFT;
+        gamepad->pressDpad(GAMEPAD_MASK_LEFT);
     if (dpadRight)
-        gamepad->state.dpad |= GAMEPAD_MASK_RIGHT;
+        gamepad->pressDpad(GAMEPAD_MASK_RIGHT);
 }
 
 uint16_t TG16padInput::map(uint16_t x, uint16_t in_min, uint16_t in_max, uint16_t out_min, uint16_t out_max)

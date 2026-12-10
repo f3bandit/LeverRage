@@ -5,49 +5,128 @@
 
 #include "FlashPROM.h"
 
-uint8_t FlashPROM::writeCache[EEPROM_SIZE_BYTES];
-volatile static alarm_id_t flashWriteAlarm = 0;
-volatile static spin_lock_t *flashLock = nullptr;
+#include <new>
+#include <hardware/sync.h>
 
-int64_t writeToFlash(alarm_id_t id, void *flashCache)
-{
-	while (is_spin_locked(flashLock));
-
-	multicore_lockout_start_blocking();
-	uint32_t interrupts = spin_lock_blocking(flashLock);
-
-	flash_range_erase((intptr_t)EEPROM_ADDRESS_START - (intptr_t)XIP_BASE, EEPROM_SIZE_BYTES);
-	flash_range_program((intptr_t)EEPROM_ADDRESS_START - (intptr_t)XIP_BASE, reinterpret_cast<uint8_t *>(flashCache), EEPROM_SIZE_BYTES);
-
-	flashWriteAlarm = 0;
-
-	multicore_lockout_end_blocking();
-	spin_unlock(flashLock, interrupts);
-
-	return 0;
-}
+static_assert(EEPROM_SIZE_BYTES % FLASH_SECTOR_SIZE == 0, "FlashPROM size must be a whole number of flash sectors");
 
 void FlashPROM::start()
 {
-	if (flashLock == nullptr)
-		flashLock = spin_lock_instance(spin_lock_claim_unused(true));
-
-	memcpy(writeCache, reinterpret_cast<uint8_t *>(EEPROM_ADDRESS_START), EEPROM_SIZE_BYTES);
+	// Nothing to cache: settings are read straight from flash (XIP) and written sector by sector.
 }
 
-/* We don't have an actual EEPROM, so we need to be extra careful about minimizing writes. Instead
-	of writing when a commit is requested, we update a time to actually commit. That way, if we receive multiple requests
-	to commit in that timeframe, we'll hold off until the user is done sending changes. */
-void FlashPROM::commit()
+// Erase + program one 4 KB sector. Core 1 is paused only if it is running
+// (writes can happen during boot, before core 1 starts).
+void FlashPROM::programSector(uint32_t flashOffset, const uint8_t* data)
 {
-	while (is_spin_locked(flashLock));
-	if (flashWriteAlarm != 0)
-		cancel_alarm(flashWriteAlarm);
-	flashWriteAlarm = add_alarm_in_ms(EEPROM_WRITE_WAIT, writeToFlash, writeCache, true);
+	const bool pauseCore1 = multicore_lockout_victim_is_initialized(1);
+	if (pauseCore1)
+		multicore_lockout_start_blocking();
+	const uint32_t interrupts = save_and_disable_interrupts();
+
+	flash_range_erase(flashOffset, FLASH_SECTOR_SIZE);
+	if (data != nullptr)
+		flash_range_program(flashOffset, data, FLASH_SECTOR_SIZE);
+
+	restore_interrupts(interrupts);
+	if (pauseCore1)
+		multicore_lockout_end_blocking();
+}
+
+void FlashPROM::flushSector()
+{
+	const uint32_t sectorIndex = (writePos - 1) / FLASH_SECTOR_SIZE;
+	const uint32_t sectorAddress = EEPROM_ADDRESS_START + sectorIndex * FLASH_SECTOR_SIZE;
+
+	// Leave sectors that already hold this content alone (no erase, no wear, no stall).
+	if (memcmp(sectorBuffer, reinterpret_cast<const uint8_t*>(sectorAddress), FLASH_SECTOR_SIZE) == 0)
+		return;
+
+	const uint32_t flashOffset = sectorAddress - XIP_BASE;
+
+	FlashPROM::programSector(flashOffset, sectorBuffer);
+}
+
+bool FlashPROM::beginWrite()
+{
+	if (sectorBuffer != nullptr)
+		return false;
+
+	sectorBuffer = new (std::nothrow) uint8_t[FLASH_SECTOR_SIZE];
+	if (sectorBuffer == nullptr)
+		return false;
+
+	writePos = 0;
+	writeFailed = false;
+	return true;
+}
+
+void FlashPROM::write(const uint8_t* data, size_t size)
+{
+	if (sectorBuffer == nullptr)
+		return;
+
+	while (size > 0) {
+		if (writePos >= EEPROM_SIZE_BYTES) {
+			writeFailed = true;
+			return;
+		}
+		const uint32_t inSector = writePos % FLASH_SECTOR_SIZE;
+		size_t chunk = FLASH_SECTOR_SIZE - inSector;
+		if (chunk > size) chunk = size;
+
+		memcpy(sectorBuffer + inSector, data, chunk);
+		writePos += chunk;
+		data += chunk;
+		size -= chunk;
+
+		if (writePos % FLASH_SECTOR_SIZE == 0)
+			flushSector();
+	}
+}
+
+void FlashPROM::fill(uint8_t value, size_t size)
+{
+	if (sectorBuffer == nullptr)
+		return;
+
+	while (size > 0) {
+		if (writePos >= EEPROM_SIZE_BYTES) {
+			writeFailed = true;
+			return;
+		}
+		const uint32_t inSector = writePos % FLASH_SECTOR_SIZE;
+		size_t chunk = FLASH_SECTOR_SIZE - inSector;
+		if (chunk > size) chunk = size;
+
+		memset(sectorBuffer + inSector, value, chunk);
+		writePos += chunk;
+		size -= chunk;
+
+		if (writePos % FLASH_SECTOR_SIZE == 0)
+			flushSector();
+	}
+}
+
+bool FlashPROM::endWrite()
+{
+	if (sectorBuffer == nullptr)
+		return false;
+
+	// Pad and flush a partly filled last sector
+	if (writePos % FLASH_SECTOR_SIZE != 0)
+		fill(0, FLASH_SECTOR_SIZE - (writePos % FLASH_SECTOR_SIZE));
+
+	delete[] sectorBuffer;
+	sectorBuffer = nullptr;
+
+	return !writeFailed && writePos == EEPROM_SIZE_BYTES;
 }
 
 void FlashPROM::reset()
 {
-	memset(writeCache, 0, EEPROM_SIZE_BYTES);
-	commit();
+	if (!beginWrite())
+		return;
+	fill(0, EEPROM_SIZE_BYTES);
+	endWrite();
 }

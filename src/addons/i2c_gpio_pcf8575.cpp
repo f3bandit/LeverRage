@@ -28,7 +28,7 @@ void PCF8575Addon::setup() {
     for (uint8_t i = 0; i < options.pins_count; i++) {
         GpioMappingInfo pin = gpioMappings[i];
         if ((pin.action != GpioAction::NONE) && (pin.action != GpioAction::RESERVED) && (pin.action != GpioAction::ASSIGNED_TO_ADDON)) {
-            pinRef.insert({i,pin});
+            pinRef.emplace(i, pin);
         }
     }
 
@@ -43,10 +43,11 @@ void PCF8575Addon::setup() {
 void PCF8575Addon::process()
 {
     Gamepad * gamepad = Storage::getInstance().GetGamepad();
+    uint16_t pins = pcf->receive();
 
     for (std::map<uint8_t, GpioMappingInfo>::iterator pin = pinRef.begin(); pin != pinRef.end(); ++pin) {
         if (pin->second.direction == GpioDirection::GPIO_DIRECTION_INPUT) {
-            uint8_t pinRaw = pcf->getPin(pin->first);
+            uint8_t pinRaw = (pins >> pin->first) & 1;
             bool pinValue = (bool)(!(pinRaw == 1));
             switch (pin->second.action) {
                 case GpioAction::BUTTON_PRESS_UP:    inputButtonUp = pinValue; break;
@@ -97,10 +98,10 @@ void PCF8575Addon::process()
         }
     }
 
-    if (inputButtonUp) gamepad->state.dpad |= GAMEPAD_MASK_UP;
-    if (inputButtonDown) gamepad->state.dpad |= GAMEPAD_MASK_DOWN;
-    if (inputButtonLeft) gamepad->state.dpad |= GAMEPAD_MASK_LEFT;
-    if (inputButtonRight) gamepad->state.dpad |= GAMEPAD_MASK_RIGHT;
+    if (inputButtonUp) gamepad->pressDpad(GAMEPAD_MASK_UP);
+    if (inputButtonDown) gamepad->pressDpad(GAMEPAD_MASK_DOWN);
+    if (inputButtonLeft) gamepad->pressDpad(GAMEPAD_MASK_LEFT);
+    if (inputButtonRight) gamepad->pressDpad(GAMEPAD_MASK_RIGHT);
     if (inputButtonB1) gamepad->state.buttons |= GAMEPAD_MASK_B1;
     if (inputButtonB2) gamepad->state.buttons |= GAMEPAD_MASK_B2;
     if (inputButtonB3) gamepad->state.buttons |= GAMEPAD_MASK_B3;

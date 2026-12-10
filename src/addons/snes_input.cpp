@@ -15,7 +15,7 @@ bool SNESpadInput::available() {
 
 void SNESpadInput::setup() {
     const SNESOptions& snesOptions = Storage::getInstance().getAddonOptions().snesOptions;
-    nextTimer = getMillis();
+    lastPoll = getMillis();
 
 #if SNES_PAD_DEBUG==true
     stdio_init_all();
@@ -81,8 +81,21 @@ void SNESpadInput::setup() {
 }
 
 void SNESpadInput::process() {
-    if (nextTimer < getMillis()) {
+    if (getMillis() - lastPoll > uIntervalMS) {
         snes->poll();
+
+        buttonA = false;
+        buttonB = false;
+        buttonX = false;
+        buttonY = false;
+        buttonL = false;
+        buttonR = false;
+        dpadUp = false;
+        dpadDown = false;
+        dpadLeft = false;
+        dpadRight = false;
+        buttonSelect = false;
+        buttonStart = false;
 
         uint16_t joystickMid = GAMEPAD_JOYSTICK_MID;
         if ( DriverManager::getInstance().getDriver() != nullptr ) {
@@ -141,7 +154,7 @@ void SNESpadInput::process() {
 
         }
 
-        nextTimer = getMillis() + uIntervalMS;
+        lastPoll = getMillis();
     }
 
     Gamepad * gamepad = Storage::getInstance().GetGamepad();
@@ -162,10 +175,10 @@ void SNESpadInput::process() {
     if (buttonR) gamepad->state.buttons |= GAMEPAD_MASK_R1;
     if (buttonSelect) gamepad->state.buttons |= GAMEPAD_MASK_S1;
     if (buttonStart) gamepad->state.buttons |= GAMEPAD_MASK_S2;
-    if (dpadUp) gamepad->state.dpad |= GAMEPAD_MASK_UP;
-    if (dpadDown) gamepad->state.dpad |= GAMEPAD_MASK_DOWN;
-    if (dpadLeft) gamepad->state.dpad |= GAMEPAD_MASK_LEFT;
-    if (dpadRight) gamepad->state.dpad |= GAMEPAD_MASK_RIGHT;
+    if (dpadUp) gamepad->pressDpad(GAMEPAD_MASK_UP);
+    if (dpadDown) gamepad->pressDpad(GAMEPAD_MASK_DOWN);
+    if (dpadLeft) gamepad->pressDpad(GAMEPAD_MASK_LEFT);
+    if (dpadRight) gamepad->pressDpad(GAMEPAD_MASK_RIGHT);
 }
 
 uint16_t SNESpadInput::map(uint16_t x, uint16_t in_min, uint16_t in_max, uint16_t out_min, uint16_t out_max) {

@@ -3,310 +3,159 @@
  * SPDX-FileCopyrightText: Copyright (c) 2024 OpenStickCommunity (gp2040-ce.info)
  */
 
-#ifndef PICO_BOARD_CONFIG_H_
-#define PICO_BOARD_CONFIG_H_
-
-#include "enums.pb.h"
-#include "class/hid/hid.h"
-
-#define BOARD_CONFIG_LABEL "Haute42 COSMOX M Ultra"
-
-// Main pin mapping Configuration
-//                          // GP2040 | Xinput | Switch  | PS3/4/5  | Dinput | Arcade |
-#define GPIO_PIN_02 GpioAction::BUTTON_PRESS_UP     // UP     | UP     | UP      | UP       | UP     | UP     |
-#define GPIO_PIN_03 GpioAction::BUTTON_PRESS_DOWN   // DOWN   | DOWN   | DOWN    | DOWN     | DOWN   | DOWN   |
-#define GPIO_PIN_04 GpioAction::BUTTON_PRESS_RIGHT  // RIGHT  | RIGHT  | RIGHT   | RIGHT    | RIGHT  | RIGHT  |
-#define GPIO_PIN_05 GpioAction::BUTTON_PRESS_LEFT   // LEFT   | LEFT   | LEFT    | LEFT     | LEFT   | LEFT   |
-#define GPIO_PIN_06 GpioAction::BUTTON_PRESS_B1     // B1     | A      | B       | Cross    | 2      | K1     |
-#define GPIO_PIN_07 GpioAction::BUTTON_PRESS_B2     // B2     | B      | A       | Circle   | 3      | K2     |
-#define GPIO_PIN_08 GpioAction::BUTTON_PRESS_R2     // R2     | RT     | ZR      | R2       | 8      | K3     |
-#define GPIO_PIN_09 GpioAction::BUTTON_PRESS_L2     // L2     | LT     | ZL      | L2       | 7      | K4     |
-#define GPIO_PIN_10 GpioAction::BUTTON_PRESS_B3     // B3     | X      | Y       | Square   | 1      | P1     |
-#define GPIO_PIN_11 GpioAction::BUTTON_PRESS_B4     // B4     | Y      | X       | Triangle | 4      | P2     |
-#define GPIO_PIN_12 GpioAction::BUTTON_PRESS_R1     // R1     | RB     | R       | R1       | 6      | P3     |
-#define GPIO_PIN_13 GpioAction::BUTTON_PRESS_L1     // L1     | LB     | L       | L1       | 5      | P4     |
-#define GPIO_PIN_16 GpioAction::BUTTON_PRESS_S1     // S1     | Back   | Minus   | Select   | 9      | Coin   |
-#define GPIO_PIN_17 GpioAction::BUTTON_PRESS_S2     // S2     | Start  | Plus    | Start    | 10     | Start  |
-#define GPIO_PIN_18 GpioAction::BUTTON_PRESS_L3     // L3     | LS     | LS      | L3       | 11     | LS     |
-#define GPIO_PIN_19 GpioAction::BUTTON_PRESS_R3     // R3     | RS     | RS      | R3       | 12     | RS     |
-#define GPIO_PIN_20 GpioAction::BUTTON_PRESS_A1     // A1     | Guide  | Home    | PS       | 13     | ~      |
-#define GPIO_PIN_21 GpioAction::BUTTON_PRESS_A2     // A2     | ~      | Capture | ~        | 14     | ~      |
-
-// Setting GPIO pins to assigned by add-on
-//
-#define GPIO_PIN_00 GpioAction::ASSIGNED_TO_ADDON
-#define GPIO_PIN_01 GpioAction::ASSIGNED_TO_ADDON
-#define GPIO_PIN_23 GpioAction::ASSIGNED_TO_ADDON
-#define GPIO_PIN_24 GpioAction::ASSIGNED_TO_ADDON
-#define GPIO_PIN_28 GpioAction::ASSIGNED_TO_ADDON
-
-// Keyboard Mapping Configuration
-//                                            // GP2040 | Xinput | Switch  | PS3/4/5  | Dinput | Arcade |
-#define KEY_DPAD_UP     HID_KEY_ARROW_UP      // UP     | UP     | UP      | UP       | UP     | UP     |
-#define KEY_DPAD_DOWN   HID_KEY_ARROW_DOWN    // DOWN   | DOWN   | DOWN    | DOWN     | DOWN   | DOWN   |
-#define KEY_DPAD_RIGHT  HID_KEY_ARROW_RIGHT   // RIGHT  | RIGHT  | RIGHT   | RIGHT    | RIGHT  | RIGHT  |
-#define KEY_DPAD_LEFT   HID_KEY_ARROW_LEFT    // LEFT   | LEFT   | LEFT    | LEFT     | LEFT   | LEFT   |
-#define KEY_BUTTON_B1   HID_KEY_SHIFT_LEFT    // B1     | A      | B       | Cross    | 2      | K1     |
-#define KEY_BUTTON_B2   HID_KEY_Z             // B2     | B      | A       | Circle   | 3      | K2     |
-#define KEY_BUTTON_R2   HID_KEY_X             // R2     | RT     | ZR      | R2       | 8      | K3     |
-#define KEY_BUTTON_L2   HID_KEY_V             // L2     | LT     | ZL      | L2       | 7      | K4     |
-#define KEY_BUTTON_B3   HID_KEY_CONTROL_LEFT  // B3     | X      | Y       | Square   | 1      | P1     |
-#define KEY_BUTTON_B4   HID_KEY_ALT_LEFT      // B4     | Y      | X       | Triangle | 4      | P2     |
-#define KEY_BUTTON_R1   HID_KEY_SPACE         // R1     | RB     | R       | R1       | 6      | P3     |
-#define KEY_BUTTON_L1   HID_KEY_C             // L1     | LB     | L       | L1       | 5      | P4     |
-#define KEY_BUTTON_S1   HID_KEY_5             // S1     | Back   | Minus   | Select   | 9      | Coin   |
-#define KEY_BUTTON_S2   HID_KEY_1             // S2     | Start  | Plus    | Start    | 10     | Start  |
-#define KEY_BUTTON_L3   HID_KEY_EQUAL         // L3     | LS     | LS      | L3       | 11     | LS     |
-#define KEY_BUTTON_R3   HID_KEY_MINUS         // R3     | RS     | RS      | R3       | 12     | RS     |
-#define KEY_BUTTON_A1   HID_KEY_9             // A1     | Guide  | Home    | PS       | 13     | ~      |
-#define KEY_BUTTON_A2   HID_KEY_F2            // A2     | ~      | Capture | ~        | 14     | ~      |
-#define KEY_BUTTON_FN   -1                    // Hotkey Function                                        |
+ #ifndef PICO_BOARD_CONFIG_H_
+ #define PICO_BOARD_CONFIG_H_
+ 
+ #include "enums.pb.h"
+ 
+ #define BOARD_CONFIG_LABEL "Haute42|COSMOX M Ultra"
+ 
+ // Main pin mapping Configuration
+ //                                                  // GP2040 | Xinput | Switch  | PS3/4/5  | Dinput | Arcade |
+ #define GPIO_PIN_02 GpioAction::BUTTON_PRESS_UP     // UP     | UP     | UP      | UP       | UP     | UP     |
+ #define GPIO_PIN_03 GpioAction::BUTTON_PRESS_DOWN   // DOWN   | DOWN   | DOWN    | DOWN     | DOWN   | DOWN   |
+ #define GPIO_PIN_04 GpioAction::BUTTON_PRESS_RIGHT  // RIGHT  | RIGHT  | RIGHT   | RIGHT    | RIGHT  | RIGHT  |
+ #define GPIO_PIN_05 GpioAction::BUTTON_PRESS_LEFT   // LEFT   | LEFT   | LEFT    | LEFT     | LEFT   | LEFT   |
+ #define GPIO_PIN_06 GpioAction::BUTTON_PRESS_B1     // B1     | A      | B       | Cross    | 2      | K1     |
+ #define GPIO_PIN_07 GpioAction::BUTTON_PRESS_B2     // B2     | B      | A       | Circle   | 3      | K2     |
+ #define GPIO_PIN_08 GpioAction::BUTTON_PRESS_R2     // R2     | RT     | ZR      | R2       | 8      | K3     |
+ #define GPIO_PIN_09 GpioAction::BUTTON_PRESS_L2     // L2     | LT     | ZL      | L2       | 7      | K4     |
+ #define GPIO_PIN_10 GpioAction::BUTTON_PRESS_B3     // B3     | X      | Y       | Square   | 1      | P1     |
+ #define GPIO_PIN_11 GpioAction::BUTTON_PRESS_B4     // B4     | Y      | X       | Triangle | 4      | P2     |
+ #define GPIO_PIN_12 GpioAction::BUTTON_PRESS_R1     // R1     | RB     | R       | R1       | 6      | P3     |
+ #define GPIO_PIN_13 GpioAction::BUTTON_PRESS_L1     // L1     | LB     | L       | L1       | 5      | P4     |
+ #define GPIO_PIN_16 GpioAction::BUTTON_PRESS_S1     // S1     | Back   | Minus   | Select   | 9      | Coin   |
+ #define GPIO_PIN_17 GpioAction::BUTTON_PRESS_S2     // S2     | Start  | Plus    | Start    | 10     | Start  |
+ #define GPIO_PIN_18 GpioAction::BUTTON_PRESS_L3     // L3     | LS     | LS      | L3       | 11     | LS     |
+ #define GPIO_PIN_19 GpioAction::BUTTON_PRESS_R3     // R3     | RS     | RS      | R3       | 12     | RS     |
+ #define GPIO_PIN_20 GpioAction::BUTTON_PRESS_A1     // A1     | Guide  | Home    | PS       | 13     | ~      |
+ #define GPIO_PIN_21 GpioAction::BUTTON_PRESS_A2     // A2     | ~      | Capture | ~        | 14     | ~      |
+ #define GPIO_PIN_27 GpioAction::BUTTON_PRESS_UP     // UP     | UP     | UP      | UP       | UP     | UP     |
+ #define GPIO_PIN_26 GpioAction::BUTTON_PRESS_L3     // L3     | LS     | LS      | L3       | 11     | LS     |
+ 
+ // Setting GPIO pins to assigned by add-on
+ //
+ #define GPIO_PIN_00 GpioAction::ASSIGNED_TO_ADDON
+ #define GPIO_PIN_01 GpioAction::ASSIGNED_TO_ADDON
+ #define GPIO_PIN_23 GpioAction::ASSIGNED_TO_ADDON
+ #define GPIO_PIN_24 GpioAction::ASSIGNED_TO_ADDON
+ #define GPIO_PIN_28 GpioAction::ASSIGNED_TO_ADDON
 
 #define USB_PERIPHERAL_ENABLED 1
+ 
+ #define USB_PERIPHERAL_PIN_DPLUS 23
+ #define USB_PERIPHERAL_PIN_ORDER 0
+ 
+ #define DEFAULT_INPUT_MODE_R1 INPUT_MODE_XBONE
+ #define DEFAULT_INPUT_MODE_B4 INPUT_MODE_PS5
+ #define DEFAULT_PS5AUTHENTICATION_TYPE INPUT_MODE_AUTH_TYPE_USB
+ 
+ #define TURBO_ENABLED 1
+ #define GPIO_PIN_14 GpioAction::BUTTON_PRESS_TURBO
 
-#define USB_PERIPHERAL_PIN_DPLUS 23
-#define USB_PERIPHERAL_PIN_ORDER 0
+ #define KEYBOARD_HOST_ENABLED 1
 
-#define DEFAULT_INPUT_MODE_R1 INPUT_MODE_XBONE
-#define DEFAULT_INPUT_MODE_B4 INPUT_MODE_PS5
-#define DEFAULT_PS5AUTHENTICATION_TYPE INPUT_MODE_AUTH_TYPE_USB
+ #define BOARD_LED_ENABLED 1
+ #define BOARD_LED_TYPE ON_BOARD_LED_MODE_MODE_INDICATOR
+ 
+ #define BOARD_LEDS_PIN 28
+ #define LED_BRIGHTNESS_MAXIMUM 200
+ #define LEDS_BRIGHTNESS 5
+ #define LED_FORMAT LED_FORMAT_GRB
 
-#define TURBO_ENABLED 1
-#define GPIO_PIN_14 GpioAction::BUTTON_PRESS_TURBO
-
-#define BOARD_LEDS_PIN 28
-#define LED_BRIGHTNESS_MAXIMUM 200
-#define LEDS_BRIGHTNESS 200
-#define LED_BRIGHTNESS_STEPS 5
-#define LED_FORMAT LED_FORMAT_GRB
-#define LEDS_PER_PIXEL 1
-#define LEDS_BASE_ANIMATION_INDEX 1
-#define LEDS_DPAD_LEFT   0
-#define LEDS_DPAD_DOWN   1
-#define LEDS_DPAD_RIGHT  2
-#define LEDS_DPAD_UP     3
-#define LEDS_BUTTON_B3   4
-#define LEDS_BUTTON_B4   5
-#define LEDS_BUTTON_R1   6
-#define LEDS_BUTTON_L1   7
-#define LEDS_BUTTON_B1   8
-#define LEDS_BUTTON_B2   9
-#define LEDS_BUTTON_R2   10
-#define LEDS_BUTTON_L2   11
-#define LEDS_BUTTON_A1   12
-#define LEDS_BUTTON_L3   13
-#define LEDS_BUTTON_R3   14
-#define LEDS_BUTTON_A2   15
-
-// Set our default ambient light
-#define CASE_RGB_TYPE CASE_RGB_TYPE_AMBIENT
-#define CASE_RGB_INDEX 16
-#define CASE_RGB_COUNT 30
-#define AMBIENT_LIGHT_EFFECT AL_CUSTOM_EFFECT_GRADIENT
-#define AMBIENT_STATIC_COLOR ANIMATION_COLOR_PURPLE
-
-#define HAS_I2C_DISPLAY 1
-#define I2C0_ENABLED 1
-#define I2C0_PIN_SDA 0
-#define I2C0_PIN_SCL 1
-#define BUTTON_LAYOUT BUTTON_LAYOUT_BOARD_DEFINED_A
-#define BUTTON_LAYOUT_RIGHT BUTTON_LAYOUT_BOARD_DEFINED_B
-#define SPLASH_MODE SPLASH_MODE_STATIC
-#define SPLASH_DURATION 3000
-
+ #define HAS_I2C_DISPLAY 1
+ #define I2C0_ENABLED 1
+ #define I2C0_PIN_SDA 0
+ #define I2C0_PIN_SCL 1
+ #define SPLASH_MODE SPLASH_MODE_STATIC
+ #define SPLASH_DURATION 3000
+ #define SPLASH_TEXT_ENABLED 1
+ #define SPLASH_TEXT_LINE_COUNT 2
+ #define SPLASH_TEXT_LINE1 "Haute42|COSMOX"
+ #define SPLASH_TEXT_LINE2 "M Ultra"
+ 
+ #define BUTTON_LAYOUT BUTTON_LAYOUT_BOARD_DEFINED_A
+ #define BUTTON_LAYOUT_RIGHT BUTTON_LAYOUT_BOARD_DEFINED_B
+ 
+#define DEFAULT_BOARD_LAYOUT_A_NAME "Haute42|COSMOX M Ultra"
 #define DEFAULT_BOARD_LAYOUT_A {\
-    {GP_ELEMENT_PIN_BUTTON, {47,  19, 4, 4, 1, 1, 27,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {32,  27, 4, 4, 1, 1, 5,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {42,  27, 4, 4, 1, 1, 3,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {50,  32, 4, 4, 1, 1, 4,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {64,  17, 4, 4, 1, 1, 18,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {54,  49, 5, 5, 1, 1, 2,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {42,  48, 4, 4, 1, 1, 26,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {77,  15, 2, 2, 1, 1, 14,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {84,  15, 2, 2, 1, 1, 21,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {91,  15, 2, 2, 1, 1, 20,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {98,  15, 2, 2, 1, 1, 16,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {105, 15, 2, 2, 1, 1, 17,   GP_SHAPE_ELLIPSE}}\
+     {GP_ELEMENT_PIN_BUTTON, {44, 18, 4, 4, 1, 1, 27, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {32, 28, 4, 4, 1, 1, 5, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {42, 28, 4, 4, 1, 1, 3, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {51, 32, 4, 4, 1, 1, 4, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {45, 49, 4, 4, 1, 1, 26, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {61, 18, 4, 4, 1, 1, 18, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {56, 50, 4, 4, 1, 1, 2, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {67, 49, 4, 4, 1, 1, 19, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {77, 11, 2, 2, 1, 1, 14, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {82, 11, 2, 2, 1, 1, 21, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {86, 12, 2, 2, 1, 1, 20, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {91, 11, 2, 2, 1, 1, 16, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {96, 12, 2, 2, 1, 1, 17, GP_SHAPE_ELLIPSE}}\
 }
 
+#define DEFAULT_BOARD_LAYOUT_B_NAME "Haute42|COSMOX M Ultra"
 #define DEFAULT_BOARD_LAYOUT_B {\
-    {GP_ELEMENT_PIN_BUTTON, {59, 27, 4, 4, 1, 1, 10,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {69, 25, 4, 4, 1, 1, 11,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {79, 25, 4, 4, 1, 1, 12,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {89, 27, 4, 4, 1, 1, 13,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {59, 37, 4, 4, 1, 1, 6,     GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {69, 35, 4, 4, 1, 1, 7,     GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {79, 35, 4, 4, 1, 1, 8,     GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {89, 37, 4, 4, 1, 1, 9,     GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {66, 48, 4, 4, 1, 1, 19,    GP_SHAPE_ELLIPSE}}\
+     {GP_ELEMENT_PIN_BUTTON, {60, 28, 4, 4, 1, 1, 10, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {69, 24, 4, 4, 1, 1, 11, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {79, 24, 4, 4, 1, 1, 12, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {89, 26, 4, 4, 1, 1, 13, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {59, 38, 4, 4, 1, 1, 6, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {69, 34, 4, 4, 1, 1, 7, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {79, 34, 4, 4, 1, 1, 8, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {89, 36, 4, 4, 1, 1, 9, GP_SHAPE_ELLIPSE}}\
 }
 
-// C16
-#define DEFAULT_BOARD_LAYOUT_A_ALT0 {\
-    {GP_ELEMENT_PIN_BUTTON, {47,  19, 4, 4, 1, 1, 27,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {32,  27, 4, 4, 1, 1, 5,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {42,  27, 4, 4, 1, 1, 3,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {50,  32, 4, 4, 1, 1, 4,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {64,  17, 4, 4, 1, 1, 26,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {54,  49, 5, 5, 1, 1, 2,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {42,  48, 4, 4, 1, 1, 18,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {77,  15, 2, 2, 1, 1, 14,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {84,  15, 2, 2, 1, 1, 21,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {91,  15, 2, 2, 1, 1, 20,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {98,  15, 2, 2, 1, 1, 16,   GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {105, 15, 2, 2, 1, 1, 17,   GP_SHAPE_ELLIPSE}}\
-}
-
-#define DEFAULT_BOARD_LAYOUT_B_ALT0 {\
-    {GP_ELEMENT_PIN_BUTTON, {59, 27, 4, 4, 1, 1, 10,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {69, 25, 4, 4, 1, 1, 11,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {79, 25, 4, 4, 1, 1, 12,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {89, 27, 4, 4, 1, 1, 13,    GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {59, 37, 4, 4, 1, 1, 6,     GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {69, 35, 4, 4, 1, 1, 7,     GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {79, 35, 4, 4, 1, 1, 8,     GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {89, 37, 4, 4, 1, 1, 9,     GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {66, 48, 4, 4, 1, 1, 19,    GP_SHAPE_ELLIPSE}}\
-}
-
-// C16-S
-#define DEFAULT_BOARD_LAYOUT_A_ALT1 {\
-    {GP_ELEMENT_PIN_BUTTON, {19, 30, 20, 24, 1, 1, 18, GP_SHAPE_PILL,120}},\
-    {GP_ELEMENT_PIN_BUTTON, {32, 25, 4, 4, 1, 1, 5, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {43, 27, 4, 4, 1, 1, 3, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {53, 31, 4, 4, 1, 1, 4, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {46, 44, 4, 4, 1, 1, 13, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {55, 53, 56, 47, 1, 1, 2, GP_SHAPE_PILL,120}},\
-}
-
-#define DEFAULT_BOARD_LAYOUT_B_ALT1 {\
-    {GP_ELEMENT_PIN_BUTTON, {74, 25, 4, 4, 1, 1, 10, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {83, 20, 4, 4, 1, 1, 11, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {93, 18, 4, 4, 1, 1, 12, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {74, 36, 4, 4, 1, 1, 6, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {83, 31, 4, 4, 1, 1, 7, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {93, 29, 4, 4, 1, 1, 8, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {81, 44, 4, 4, 1, 1, 9, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {103, 30, 104, 24, 1, 1, 19, GP_SHAPE_PILL,60}},\
-    {GP_ELEMENT_PIN_BUTTON, {70, 53, 71, 47, 1, 1, 27, GP_SHAPE_PILL,60}},\
-    {GP_ELEMENT_PIN_BUTTON, {64, 30, 4, 4, 1, 1, 26, GP_SHAPE_ELLIPSE}},\
-}
-
-// M Ultra Gen 2
-#define DEFAULT_BOARD_LAYOUT_A_ALT2 {\
-    {GP_ELEMENT_PIN_BUTTON, {51, 19, 4, 4, 1, 1, 27, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {36, 27, 4, 4, 1, 1, 5, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {46, 27, 4, 4, 1, 1, 3, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {54, 32, 4, 4, 1, 1, 4, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {26, 29, 4, 4, 1, 1, 26, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {58, 50, 5, 5, 1, 1, 2, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {47, 47, 4, 4, 1, 1, 18, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {77, 15, 2, 2, 1, 1, 16, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {84, 15, 2, 2, 1, 1, 17, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {91, 15, 2, 2, 1, 1, 20, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {98, 15, 2, 2, 1, 1, 21, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {105, 15, 2, 2, 1, 1, 14, GP_SHAPE_ELLIPSE}},\
-}
-
-#define DEFAULT_BOARD_LAYOUT_B_ALT2 {\
-    {GP_ELEMENT_PIN_BUTTON, {63, 27, 4, 4, 1, 1, 10, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {73, 25, 4, 4, 1, 1, 11, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {83, 25, 4, 4, 1, 1, 12, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {93, 27, 4, 4, 1, 1, 13, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {63, 37, 4, 4, 1, 1, 6, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {73, 35, 4, 4, 1, 1, 7, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {83, 35, 4, 4, 1, 1, 8, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {93, 37, 4, 4, 1, 1, 9, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {69, 47, 4, 4, 1, 1, 19, GP_SHAPE_ELLIPSE}},\
-}
-
-// Haute42|COSMOX X-Move Series Standard
-#define DEFAULT_BOARD_LAYOUT_A_ALT3 {\
-    {GP_ELEMENT_PIN_BUTTON, {37, 19, 4, 4, 1, 1, 2, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {23, 24, 4, 4, 1, 1, 5, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {32, 27, 4, 4, 1, 1, 3, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {40, 32, 4, 4, 1, 1, 4, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {68, 15, 2, 2, 1, 1, 14, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {75, 15, 2, 2, 1, 1, 18, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {82, 15, 2, 2, 1, 1, 19, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {89, 15, 2, 2, 1, 1, 20, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {96, 15, 2, 2, 1, 1, 16, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {44, 49, 5, 5, 1, 1, 27, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {103, 15, 2, 2, 1, 1, 17, GP_SHAPE_ELLIPSE}},\
-}
-
-#define DEFAULT_BOARD_LAYOUT_B_ALT3 {\
-    {GP_ELEMENT_PIN_BUTTON, {64, 27, 4, 4, 1, 1, 10, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {74, 25, 4, 4, 1, 1, 11, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {84, 25, 4, 4, 1, 1, 12, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {94, 26, 4, 4, 1, 1, 13, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {64, 37, 4, 4, 1, 1, 6, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {74, 35, 4, 4, 1, 1, 7, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {84, 35, 4, 4, 1, 1, 8, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {94, 36, 4, 4, 1, 1, 9, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {57, 49, 5, 5, 1, 1, 26, GP_SHAPE_ELLIPSE}},\
-}
-
-// Haute42|COSMOX X-Move Series + WASD
-#define DEFAULT_BOARD_LAYOUT_A_ALT4 {\
-    {GP_ELEMENT_PIN_BUTTON, {20, 21, 27, 28, 1, 1, 5, GP_SHAPE_SQUARE,22}},\
-    {GP_ELEMENT_PIN_BUTTON, {28, 25, 35, 32, 1, 1, 3, GP_SHAPE_SQUARE,22}},\
-    {GP_ELEMENT_PIN_BUTTON, {32, 17, 39, 24, 1, 1, 2, GP_SHAPE_SQUARE,22}},\
-    {GP_ELEMENT_PIN_BUTTON, {36, 29, 43, 36, 1, 1, 4, GP_SHAPE_SQUARE,22}},\
-    {GP_ELEMENT_PIN_BUTTON, {68, 15, 2, 2, 1, 1, 14, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {75, 15, 2, 2, 1, 1, 18, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {82, 15, 2, 2, 1, 1, 19, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {89, 15, 2, 2, 1, 1, 20, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {96, 15, 2, 2, 1, 1, 16, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {44, 49, 5, 5, 1, 1, 27, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {103, 15, 2, 2, 1, 1, 17, GP_SHAPE_ELLIPSE}},\
-}
-
-#define DEFAULT_BOARD_LAYOUT_B_ALT4 {\
-    {GP_ELEMENT_PIN_BUTTON, {64, 27, 4, 4, 1, 1, 10, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {74, 25, 4, 4, 1, 1, 11, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {84, 25, 4, 4, 1, 1, 12, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {94, 26, 4, 4, 1, 1, 13, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {64, 37, 4, 4, 1, 1, 6, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {74, 35, 4, 4, 1, 1, 7, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {84, 35, 4, 4, 1, 1, 8, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {94, 36, 4, 4, 1, 1, 9, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {57, 49, 5, 5, 1, 1, 26, GP_SHAPE_ELLIPSE}},\
-}
-
-// Haute42|COSMOX X-Move Series + Joystick
-#define DEFAULT_BOARD_LAYOUT_A_ALT5 {\
-    {GP_ELEMENT_LEVER,      {28, 28, 7, 7, 1, 0,  0}},\
-    {GP_ELEMENT_PIN_BUTTON, {68, 15, 2, 2, 1, 1, 14, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {75, 15, 2, 2, 1, 1, 18, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {82, 15, 2, 2, 1, 1, 19, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {89, 15, 2, 2, 1, 1, 20, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {96, 15, 2, 2, 1, 1, 16, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {44, 49, 5, 5, 1, 1, 27, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {103, 15, 2, 2, 1, 1, 17, GP_SHAPE_ELLIPSE}},\
-}
-
-#define DEFAULT_BOARD_LAYOUT_B_ALT5 {\
-    {GP_ELEMENT_PIN_BUTTON, {64, 27, 4, 4, 1, 1, 10, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {74, 25, 4, 4, 1, 1, 11, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {84, 25, 4, 4, 1, 1, 12, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {94, 26, 4, 4, 1, 1, 13, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {64, 37, 4, 4, 1, 1, 6, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {74, 35, 4, 4, 1, 1, 7, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {84, 35, 4, 4, 1, 1, 8, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {94, 36, 4, 4, 1, 1, 9, GP_SHAPE_ELLIPSE}},\
-    {GP_ELEMENT_PIN_BUTTON, {57, 49, 5, 5, 1, 1, 26, GP_SHAPE_ELLIPSE}},\
-}
-
-// Additional Button Support
-#define GPIO_PIN_27 GpioAction::BUTTON_PRESS_UP
-#define GPIO_PIN_26 GpioAction::BUTTON_PRESS_L3
-
-// Keyboard Host enabled by default
-#define KEYBOARD_HOST_ENABLED 1
-
-#define BOARD_LED_ENABLED 1
-#define BOARD_LED_TYPE ON_BOARD_LED_MODE_MODE_INDICATOR
+ #define LIGHT_DATA_NAME_DEFAULT "Haute42|COSMOX M Ultra"
+ #define LIGHT_DATA_SIZE_DEFAULT 46
+ #define LIGHT_DATA_DEFAULT \
+ /*  LED  Num    X    Y  GPIO  */ \
+       0,   1,   7,  10,    5, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* Left  */ \
+       1,   1,  11,  10,    3, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* Down  */ \
+       2,   1,  14,  11,    4, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* Right */ \
+       3,   1,  16,  18,    2, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* Up    */ \
+       4,   1,  18,  10,   10, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* P1    */ \
+       5,   1,  21,   8,   11, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* P2    */ \
+       6,   1,  25,   8,   12, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* P3    */ \
+       7,   1,  29,   9,   13, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* P4    */ \
+       8,   1,  17,  14,    6, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* K1    */ \
+       9,   1,  21,  12,    7, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* K2    */ \
+      10,   1,  25,  12,    8, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* K3    */ \
+      11,   1,  29,  13,    9, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* K4    */ \
+      12,   1,  12,   6,   27, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* Up    */ \
+      13,   1,  18,   6,   18, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* LS    */ \
+      14,   1,  20,  18,   19, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* RS    */ \
+      15,   1,  12,  18,   26, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* LS    */ \
+      16,   1,   0,   0,    0, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      17,   1,   0,   4,    1, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      18,   1,   0,   8,    2, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      19,   1,   0,  12,    3, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      20,   1,   0,  16,    4, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      21,   1,   0,  20,    5, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      22,   1,   0,  24,    6, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      23,   1,   4,  24,    7, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      24,   1,   8,  24,    8, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      25,   1,  12,  24,    9, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      26,   1,  16,  24,   10, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      27,   1,  20,  24,   11, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      28,   1,  24,  24,   12, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      29,   1,  28,  24,   13, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      30,   1,  32,  24,   14, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      31,   1,  36,  24,   15, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      32,   1,  36,  20,   16, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      33,   1,  36,  16,   17, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      34,   1,  36,  12,   18, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      35,   1,  36,   8,   19, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      36,   1,  36,   4,   20, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      37,   1,  36,   0,   21, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      38,   1,  32,   0,   22, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      39,   1,  28,   0,   23, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      40,   1,  24,   0,   24, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      41,   1,  20,   0,   25, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      42,   1,  16,   0,   26, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      43,   1,  12,   0,   27, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      44,   1,   8,   0,   28, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO, /* Case  */ \
+      45,   1,   4,   0,   29, LightType::LightType_Case,         LightInputSource::LightInputSource_GPIO  /* Case  */
 
 #define DEFAULT_SPLASH \
 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, \

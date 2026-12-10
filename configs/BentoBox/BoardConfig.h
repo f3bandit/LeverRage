@@ -7,7 +7,6 @@
 #define PICO_BOARD_CONFIG_H_
 
 #include "enums.pb.h"
-#include "class/hid/hid.h"
 
 #define BOARD_CONFIG_LABEL "BentoBox"
 
@@ -38,46 +37,24 @@
 #define GPIO_PIN_26 GpioAction::ASSIGNED_TO_ADDON
 #define GPIO_PIN_27 GpioAction::ASSIGNED_TO_ADDON
 
-// Keyboard Mapping Configuration
-//                                            // GP2040 | Xinput | Switch  | PS3/4/5  | Dinput | Arcade |
-#define KEY_DPAD_UP     HID_KEY_ARROW_UP      // UP     | UP     | UP      | UP       | UP     | UP     |
-#define KEY_DPAD_DOWN   HID_KEY_ARROW_DOWN    // DOWN   | DOWN   | DOWN    | DOWN     | DOWN   | DOWN   |
-#define KEY_DPAD_RIGHT  HID_KEY_ARROW_RIGHT   // RIGHT  | RIGHT  | RIGHT   | RIGHT    | RIGHT  | RIGHT  |
-#define KEY_DPAD_LEFT   HID_KEY_ARROW_LEFT    // LEFT   | LEFT   | LEFT    | LEFT     | LEFT   | LEFT   |
-#define KEY_BUTTON_B1   HID_KEY_SHIFT_LEFT    // B1     | A      | B       | Cross    | 2      | K1     |
-#define KEY_BUTTON_B2   HID_KEY_Z             // B2     | B      | A       | Circle   | 3      | K2     |
-#define KEY_BUTTON_R2   HID_KEY_X             // R2     | RT     | ZR      | R2       | 8      | K3     |
-#define KEY_BUTTON_L2   HID_KEY_V             // L2     | LT     | ZL      | L2       | 7      | K4     |
-#define KEY_BUTTON_B3   HID_KEY_CONTROL_LEFT  // B3     | X      | Y       | Square   | 1      | P1     |
-#define KEY_BUTTON_B4   HID_KEY_ALT_LEFT      // B4     | Y      | X       | Triangle | 4      | P2     |
-#define KEY_BUTTON_R1   HID_KEY_SPACE         // R1     | RB     | R       | R1       | 6      | P3     |
-#define KEY_BUTTON_L1   HID_KEY_C             // L1     | LB     | L       | L1       | 5      | P4     |
-#define KEY_BUTTON_S1   HID_KEY_5             // S1     | Back   | Minus   | Select   | 9      | Coin   |
-#define KEY_BUTTON_S2   HID_KEY_1             // S2     | Start  | Plus    | Start    | 10     | Start  |
-#define KEY_BUTTON_L3   HID_KEY_EQUAL         // L3     | LS     | LS      | L3       | 11     | LS     |
-#define KEY_BUTTON_R3   HID_KEY_MINUS         // R3     | RS     | RS      | R3       | 12     | RS     |
-#define KEY_BUTTON_A1   HID_KEY_9             // A1     | Guide  | Home    | PS       | 13     | ~      |
-#define KEY_BUTTON_A2   HID_KEY_F2            // A2     | ~      | Capture | ~        | 14     | ~      |
-#define KEY_BUTTON_FN   -1                    // Hotkey Function                                        |
-
 #define BOARD_LEDS_PIN 15
+#define LIGHT_DATA_NAME_DEFAULT "BentoBox"
+#define LIGHT_DATA_SIZE_DEFAULT 12
 
-#define LED_BRIGHTNESS_MAXIMUM 255
-#define LED_BRIGHTNESS_STEPS 10
-#define LEDS_PER_PIXEL 2
-
-#define LEDS_DPAD_LEFT   0
-#define LEDS_DPAD_DOWN   1
-#define LEDS_DPAD_RIGHT  2
-#define LEDS_BUTTON_B3   3
-#define LEDS_BUTTON_B4   4
-#define LEDS_BUTTON_R1   5
-#define LEDS_BUTTON_L1   6
-#define LEDS_BUTTON_L2   7
-#define LEDS_BUTTON_R2   8
-#define LEDS_BUTTON_B2   9
-#define LEDS_BUTTON_B1   10
-#define LEDS_DPAD_UP     11
+#define LIGHT_DATA_DEFAULT \
+ /*  LED  Num    X    Y  GPIO  */ \
+       0,   2,   0,   2,   13, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* Left  */ \
+       2,   2,   2,   2,   12, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* Down  */ \
+       4,   2,   4,   3,   11, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* Right */ \
+       6,   2,   6,   2,   10, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* P1    */ \
+       8,   2,   8,   1,    9, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* P2    */ \
+      10,   2,  10,   1,    8, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* P3    */ \
+      12,   2,  12,   1,    7, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* P4    */ \
+      14,   2,  12,   3,    6, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* K4    */ \
+      16,   2,  10,   3,    5, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* K3    */ \
+      18,   2,   8,   3,    4, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* K2    */ \
+      20,   2,   6,   4,    3, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO, /* K1    */ \
+      22,   2,   5,   6,    2, LightType::LightType_ActionButton, LightInputSource::LightInputSource_GPIO  /* Up    */
 
 #define HAS_I2C_DISPLAY 1
 #define I2C1_ENABLED 1
@@ -90,29 +67,35 @@
 #define BUTTON_LAYOUT_RIGHT BUTTON_LAYOUT_BOARD_DEFINED_B
 #define SPLASH_MODE SPLASH_MODE_STATIC
 #define SPLASH_DURATION 3000
+#define SPLASH_TEXT_ENABLED 1
+#define SPLASH_TEXT_LINE_COUNT 2
+#define SPLASH_TEXT_LINE1 "ScrubTier"
+#define SPLASH_TEXT_LINE2 "BentoBox"
 
+#define DEFAULT_BOARD_LAYOUT_A_NAME "BentoBox"
 #define DEFAULT_BOARD_LAYOUT_A {\
-  {GP_ELEMENT_PIN_BUTTON, {12, 25,  7,  7, 1, 1, 13,   GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {28, 25,  7,  7, 1, 1, 12,   GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {42, 32,  7,  7, 1, 1, 11,   GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {47, 55,  7,  7, 1, 1, 2,    GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {12, 12,  2,  2, 1, 1, 22,   GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {19, 12,  2,  2, 1, 1, 21,   GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {26, 12,  2,  2, 1, 1, 20,   GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {33, 12,  2,  2, 1, 1, 19,   GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {40, 12,  2,  2, 1, 1, 18,   GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {47, 12, 2,  2, 1, 1, 17,    GP_SHAPE_ELLIPSE}}\
+     {GP_ELEMENT_PIN_BUTTON, {12, 25, 7, 7, 1, 1, 13, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {28, 25, 7, 7, 1, 1, 12, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {42, 32, 7, 7, 1, 1, 11, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {47, 55, 7, 7, 1, 1, 2,  GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {12, 12, 2, 2, 1, 1, 22, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {19, 12, 2, 2, 1, 1, 21, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {26, 12, 2, 2, 1, 1, 20, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {33, 12, 2, 2, 1, 1, 19, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {40, 12, 2, 2, 1, 1, 18, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {47, 12, 2, 2, 1, 1, 17, GP_SHAPE_ELLIPSE}}\
 }
 
+#define DEFAULT_BOARD_LAYOUT_B_NAME "BentoBox"
 #define DEFAULT_BOARD_LAYOUT_B {\
-  {GP_ELEMENT_PIN_BUTTON, {56,  25, 7, 7, 1, 1, 10,    GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {72,  22, 7, 7, 1, 1, 9,     GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {88,  22, 7, 7, 1, 1, 8,     GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {104, 25, 7, 7, 1, 1, 7,     GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {56,  41, 7, 7, 1, 1, 3,     GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {72,  38, 7, 7, 1, 1, 4,     GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {88,  38, 7, 7, 1, 1, 5,     GP_SHAPE_ELLIPSE}},\
-  {GP_ELEMENT_PIN_BUTTON, {104, 41, 7, 7, 1, 1, 6,     GP_SHAPE_ELLIPSE}}\
+     {GP_ELEMENT_PIN_BUTTON, {56,  25, 7, 7, 1, 1, 10, GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {72,  22, 7, 7, 1, 1, 9,  GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {88,  22, 7, 7, 1, 1, 8,  GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {104, 25, 7, 7, 1, 1, 7,  GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {56,  41, 7, 7, 1, 1, 3,  GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {72,  38, 7, 7, 1, 1, 4,  GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {88,  38, 7, 7, 1, 1, 5,  GP_SHAPE_ELLIPSE}},\
+     {GP_ELEMENT_PIN_BUTTON, {104, 41, 7, 7, 1, 1, 6,  GP_SHAPE_ELLIPSE}}\
 }
 
 #define DEFAULT_SPLASH \

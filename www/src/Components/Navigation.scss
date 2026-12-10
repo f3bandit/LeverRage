@@ -34,13 +34,43 @@ nav.navbar {
 }
 [data-bs-theme="dark"] {
 	nav.navbar {
-		background-color: #242526;
+		background-color: #17171b;
+		border-bottom: 1px solid #2a2a31;
 	}
 }
 
 .title-logo {
+	display: inline-flex;
+	align-items: center;
 	height: 40px;
 	margin: 0.25rem 0rem 0.25rem $nav-outer-margin;
+	color: #ffb347;
+	font-size: 1.6rem;
+	font-weight: 800;
+	font-style: italic;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+
+	text-transform: uppercase;
+
+	// Lever < Rage wordmark: LEVER in light, an oversized amber < , RAGE in amber
+	.title-logo-word {
+		color: #ece8e1;
+		font-size: 1.6rem; // the global * rule would make it 16px
+	}
+
+	.title-logo-rage {
+		color: #ffb347;
+	}
+
+	.title-logo-lt {
+		color: #ffb347;
+		font-size: 2.1rem;
+		font-style: normal;
+		font-weight: 900;
+		line-height: 1;
+		margin: 0 0.22em;
+	}
 }
 
 @media (max-width: 767.98px) {

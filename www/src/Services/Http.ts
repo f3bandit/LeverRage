@@ -37,6 +37,8 @@ class Http {
 			});
 
 			const json = await response.json();
+			// let the memory footer re-read usage once the controller has applied the change
+			setTimeout(() => window.dispatchEvent(new Event('gp2040:memory-refresh')), 1500);
 			return Promise.resolve({ data: json });
 		} catch (err) {
 			return Promise.reject(err);
