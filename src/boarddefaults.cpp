@@ -56,6 +56,8 @@ bool validAt(const uint8_t* p)
 
 // checked once per boot; the sector only changes through commit/clear, which update it
 int8_t cachedValid = -1;
+bool ledPinCached = false;
+int32_t ledPin = 0;
 bool valid()
 {
 	if (cachedValid < 0) cachedValid = validAt(base()) ? 1 : 0;
@@ -89,6 +91,15 @@ struct Builder {
 };
 
 bool isSet() { return valid(); }
+
+int32_t boardLedPin(int32_t fallback)
+{
+	if (!ledPinCached) {
+		ledPin = num(boardDefaultId("BOARD_LED_PIN"), fallback);
+		ledPinCached = true;
+	}
+	return ledPin;
+}
 
 int32_t num(uint32_t id, int32_t fallback)
 {
@@ -183,6 +194,7 @@ bool commit(Builder* b)
 	delete[] sector;
 	delete b;
 	cachedValid = -1;
+	ledPinCached = false;
 	return valid();
 }
 
@@ -191,6 +203,7 @@ bool clear()
 	for (uint32_t s = 0; s < BOARD_DEFAULTS_SECTORS; s++)
 		FlashPROM::programSector(BOARD_DEFAULTS_ADDRESS_START - XIP_BASE + s * FLASH_SECTOR_SIZE, nullptr);
 	cachedValid = -1;
+	ledPinCached = false;
 	return !valid();
 }
 

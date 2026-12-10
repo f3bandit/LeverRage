@@ -36,6 +36,8 @@ namespace BoardDefaults
 {
 	bool isSet();
 	int32_t num(uint32_t id, int32_t fallback);
+// The on-board LED pin, looked up once and kept: it is read every time that LED changes
+int32_t boardLedPin(int32_t fallback);
 	const char* str(uint32_t id, const char* fallback);
 	// raw bytes (splash image, light data); nullptr when the device has none
 	const uint8_t* blob(uint32_t id, uint16_t& size);

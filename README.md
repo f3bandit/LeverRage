@@ -4,7 +4,7 @@ Gamepad firmware for leverless controllers, based on [GP2040-CE](https://github.
 
 Lever < Rage keeps everything GP2040-CE does (input modes, latency, add-ons, web-config) and adds the device and profile handling a leverless player needs: pick your controller from a list and everything matches it, keep as many profiles as you like with their own macros, and switch them on the controller's screen.
 
-**[Full instructions](docs/lever-rage.md)** | [Downloads](https://github.com/f3bandit/GP2040-CE/releases)
+**[Full instructions](docs/lever-rage.md)** | [Downloads](https://github.com/f3bandit/LeverRage/releases)
 
 ## What Lever < Rage adds
 

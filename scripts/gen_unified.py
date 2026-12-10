@@ -77,7 +77,7 @@ for n in runtime:
         hdr.append(f'#define {n} ((int32_t)BoardDefaults::num(BD_ID("{n}"), {v}))')
 # the on-board LED pin comes from the chip board's own header (PICO_DEFAULT_LED_PIN), not
 # from the device config, so it isn't in the probe: read it here
-hdr.append('#define BOARD_LED_PIN ((int32_t)BoardDefaults::num(BD_ID("BOARD_LED_PIN"), 25))')
+hdr.append('#define BOARD_LED_PIN (BoardDefaults::boardLedPin(25))  // looked up once, then kept')
 hdr += ["", "#endif", ""]
 open(os.path.join(root, "headers", "unified_board.h"), "w", newline="\n").write("\n".join(hdr))
 

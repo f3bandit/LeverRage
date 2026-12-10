@@ -163,6 +163,6 @@
 #define TURBO_LED_TYPE ((int32_t)BoardDefaults::num(BD_ID("TURBO_LED_TYPE"), -1))
 #define USB_PERIPHERAL_ENABLED ((int32_t)BoardDefaults::num(BD_ID("USB_PERIPHERAL_ENABLED"), 0))
 #define USB_PERIPHERAL_PIN_DPLUS ((int32_t)BoardDefaults::num(BD_ID("USB_PERIPHERAL_PIN_DPLUS"), -1))
-#define BOARD_LED_PIN ((int32_t)BoardDefaults::num(BD_ID("BOARD_LED_PIN"), 25))
+#define BOARD_LED_PIN (BoardDefaults::boardLedPin(25))  // looked up once, then kept
 
 #endif
